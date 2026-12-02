@@ -69,13 +69,13 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
     [ref],
   );
 
-  const timeout = useRef<NodeJS.Timeout>(null);
+  const timeoutRef = useRef<NodeJS.Timeout>(null);
   const confettiInit = useCallback(
     ({ confetti }: { confetti: CreateTypes }) => {
       const node = internalRef.current;
       if (!node) return;
 
-      timeout.current = setTimeout(() => {
+      timeoutRef.current = setTimeout(() => {
         const rect = node.getBoundingClientRect();
         const origin = {
           x: (rect.x + rect.width / 2) / window.innerWidth,
@@ -118,7 +118,7 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
     },
     [],
   );
-  useEffect(() => () => clearTimeout(timeout.current ?? undefined), []);
+  useEffect(() => () => clearTimeout(timeoutRef.current ?? undefined), []);
 
   if (!ambassador) return null;
 

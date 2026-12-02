@@ -32,7 +32,6 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "off",
       "@eslint-react/dom-no-unsafe-target-blank": "error",
       // TODO: Additional React migrations
-      "@eslint-react/naming-convention-ref-name": "off",
       "@eslint-react/set-state-in-effect": "off",
       "@eslint-react/no-children-map": "off",
       "@eslint-react/no-clone-element": "off",

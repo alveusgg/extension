@@ -112,7 +112,9 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   // Change the value of a setting
   const change = useCallback(
     <Key extends SettingsKey>(key: Key, value: StoredSettings[Key]) => {
-      setStored((current) => ({ ...current, [key]: value }));
+      setStored((current) =>
+        current[key] === value ? current : { ...current, [key]: value },
+      );
     },
     [],
   );

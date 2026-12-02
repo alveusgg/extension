@@ -116,7 +116,7 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
         });
       }, 500);
     },
-    [origin],
+    [],
   );
   useEffect(() => () => clearTimeout(timeout.current ?? undefined), []);
 

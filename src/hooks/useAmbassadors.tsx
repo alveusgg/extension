@@ -184,11 +184,7 @@ export const AmbassadorsProvider = ({
     return () => clearInterval(interval);
   }, []);
 
-  return (
-    <Context.Provider value={{ ambassadors, refresh }}>
-      {children}
-    </Context.Provider>
-  );
+  return <Context value={{ ambassadors, refresh }}>{children}</Context>;
 };
 
 const winston = {

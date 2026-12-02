@@ -81,12 +81,12 @@ function TiltCard({
   const [glareStyle, setGlareStyle] = useState<CSSProperties>({});
   const [isHovered, setIsHovered] = useState(false);
   const [tiltTransition, setTiltTransition] = useState("");
-  const transitionTimeout = useRef<NodeJS.Timeout | null>(null);
+  const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(
     () => () => {
-      if (transitionTimeout.current) {
-        clearTimeout(transitionTimeout.current);
+      if (transitionTimeoutRef.current) {
+        clearTimeout(transitionTimeoutRef.current);
       }
     },
     [],
@@ -167,8 +167,9 @@ function TiltCard({
 
   const setTiltTransitionWithTimeout = useCallback((transition: string) => {
     setTiltTransition(transition);
-    if (transitionTimeout.current) clearTimeout(transitionTimeout.current);
-    transitionTimeout.current = setTimeout(() => {
+    if (transitionTimeoutRef.current)
+      clearTimeout(transitionTimeoutRef.current);
+    transitionTimeoutRef.current = setTimeout(() => {
       setTiltTransition("duration-0 ease-out");
     }, 300);
   }, []);

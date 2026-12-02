@@ -138,7 +138,7 @@ export default function Overlay() {
   // update setting when opened menu changes
   useEffect(() => {
     settings.openedMenu.change(visibleOption);
-  }, [visibleOption]);
+  }, [settings.openedMenu, visibleOption]);
 
   // open saved (or default) menu when mounted
   useEffect(() => {

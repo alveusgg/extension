@@ -1,8 +1,8 @@
 import {
   type ReactNode,
   createContext,
+  use,
   useCallback,
-  useContext,
   useMemo,
   useState,
 } from "react";
@@ -79,7 +79,7 @@ export const SleepingProvider = ({ children }: { children: ReactNode }) => {
 };
 
 const useSleeping = () => {
-  const ctx = useContext(Context);
+  const ctx = use(Context);
   if (!ctx)
     throw new Error("useSleeping must be used within a SleepingProvider");
   return ctx;

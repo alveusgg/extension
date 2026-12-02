@@ -55,24 +55,24 @@ export default function Ambassadors(props: AmbassadorsProps) {
   );
 
   const upArrowRef = useRef<HTMLButtonElement>(null);
-  const ambassadorList = useRef<HTMLDivElement>(null);
+  const ambassadorListRef = useRef<HTMLDivElement>(null);
   const downArrowRef = useRef<HTMLButtonElement>(null);
 
   // Scroll the ambassador list to the selected ambassador
   useEffect(() => {
     if (
-      !ambassadorList.current ||
+      !ambassadorListRef.current ||
       !activeAmbassador.key ||
       !activeAmbassador.isCommand
     )
       return;
 
     const offset = 200;
-    const anchorElement = ambassadorList.current.querySelector(
+    const anchorElement = ambassadorListRef.current.querySelector(
       `#${activeAmbassador.key}`,
     );
     if (anchorElement instanceof HTMLButtonElement)
-      ambassadorList.current.scrollTo({
+      ambassadorListRef.current.scrollTo({
         top: Math.max(0, anchorElement.offsetTop - offset),
         behavior: "smooth",
       });
@@ -81,11 +81,11 @@ export default function Ambassadors(props: AmbassadorsProps) {
   // Allow the list to be scrolled via the buttons
   const ambassadorListScroll = useCallback(
     (event: MouseEvent, direction: number) => {
-      if (ambassadorList.current) {
+      if (ambassadorListRef.current) {
         event.stopPropagation();
 
-        ambassadorList.current.scroll({
-          top: ambassadorList.current.scrollTop - direction,
+        ambassadorListRef.current.scroll({
+          top: ambassadorListRef.current.scrollTop - direction,
           left: 0,
           behavior: "smooth",
         });
@@ -96,7 +96,7 @@ export default function Ambassadors(props: AmbassadorsProps) {
 
   // Ensure the buttons are only shown if the list is scrollable
   const handleArrowVisibility = useCallback(() => {
-    const list = ambassadorList.current;
+    const list = ambassadorListRef.current;
     if (!list) return;
 
     const listRect = list.getBoundingClientRect();
@@ -138,7 +138,7 @@ export default function Ambassadors(props: AmbassadorsProps) {
     >
       <div className="relative z-10 flex flex-col items-center">
         <div
-          ref={ambassadorList}
+          ref={ambassadorListRef}
           className="list-fade -my-[var(--twitch-vertical-padding)] flex w-40 scrollbar-none flex-col items-center gap-4 overflow-scroll px-4 py-[calc(var(--twitch-vertical-padding)+var(--list-fade-padding))]"
           onScroll={handleArrowVisibility}
         >

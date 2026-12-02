@@ -1,8 +1,8 @@
 import {
   type ReactNode,
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -112,7 +112,9 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   // Change the value of a setting
   const change = useCallback(
     <Key extends SettingsKey>(key: Key, value: StoredSettings[Key]) => {
-      setStored((current) => ({ ...current, [key]: value }));
+      setStored((current) =>
+        current[key] === value ? current : { ...current, [key]: value },
+      );
     },
     [],
   );
@@ -137,7 +139,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
 };
 
 const useSettings = () => {
-  const ctx = useContext(Context);
+  const ctx = use(Context);
   if (!ctx)
     throw new Error("useSettings must be used within a SettingsProvider");
   return ctx;

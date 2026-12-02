@@ -1,33 +1,33 @@
 import { useCallback, useEffect, useRef } from "react";
 
 const useIntelligentTimer = () => {
-  const current = useRef<NodeJS.Timeout>(null);
-  const end = useRef<number>(null);
+  const timeoutRef = useRef<NodeJS.Timeout>(null);
+  const endRef = useRef<number>(null);
 
   const start = useCallback((callback: () => void, time: number) => {
     // If the requested time is less than the current time, do nothing
     const newEnd = Date.now() + time;
-    if (end.current && newEnd < end.current) return;
+    if (endRef.current && newEnd < endRef.current) return;
 
     // If there's a timer, clear it
-    if (current.current) clearTimeout(current.current);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
 
     // Start the new timer
-    end.current = newEnd;
-    current.current = setTimeout(() => {
+    endRef.current = newEnd;
+    timeoutRef.current = setTimeout(() => {
       callback();
-      end.current = null;
+      endRef.current = null;
     }, time);
   }, []);
 
   const stop = useCallback(() => {
-    if (current.current) clearTimeout(current.current);
-    end.current = null;
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    endRef.current = null;
   }, []);
 
   useEffect(
     () => () => {
-      if (current.current) clearTimeout(current.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
     },
     [],
   );

@@ -1,7 +1,7 @@
 // @ts-check
+import eslintReact from "@eslint-react/eslint-plugin";
 import eslint from "@eslint/js";
 import prettiereslint from "eslint-config-prettier";
-import reactPlugin from "eslint-plugin-react";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -10,7 +10,10 @@ export default tseslint.config(
     ...eslint.configs.recommended,
   },
   ...tseslint.configs.recommended,
-  reactPlugin.configs.flat.recommended,
+  {
+    name: "@eslint-react/recommended-typescript",
+    ...eslintReact.configs["recommended-typescript"],
+  },
   {
     name: "prettier/config",
     ...prettiereslint,
@@ -25,15 +28,13 @@ export default tseslint.config(
         },
       },
     },
-    settings: {
-      react: {
-        version: "detect",
-      },
-    },
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
-      "react/jsx-uses-react": "off",
-      "react/react-in-jsx-scope": "off",
+      "@eslint-react/dom-no-unsafe-target-blank": "error",
+      // TODO: Additional React migrations
+      "@eslint-react/set-state-in-effect": "off",
+      "@eslint-react/no-children-map": "off",
+      "@eslint-react/no-clone-element": "off",
     },
   },
 );

@@ -34,7 +34,6 @@ export default tseslint.config(
       // TODO: Additional React migrations
       "@eslint-react/naming-convention-ref-name": "off",
       "@eslint-react/set-state-in-effect": "off",
-      "@eslint-react/no-use-context": "off",
       "@eslint-react/no-children-map": "off",
       "@eslint-react/no-clone-element": "off",
     },

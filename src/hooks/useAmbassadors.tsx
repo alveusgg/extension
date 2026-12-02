@@ -1,7 +1,7 @@
 import {
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -238,7 +238,7 @@ const winston = {
 const isWinstonDate = (date: string) => date === "04-01";
 
 export const useAmbassadors = (): Record<string, Ambassador> | null => {
-  const context = useContext(Context);
+  const context = use(Context);
 
   // Setup a timer to store the current month and day
   const [date, setDate] = useState<string>("");
@@ -268,6 +268,6 @@ export const useAmbassador = (key: string) => {
 };
 
 export const useAmbassadorsRefresh = () => {
-  const context = useContext(Context);
+  const context = use(Context);
   return context?.refresh;
 };

@@ -1,8 +1,8 @@
 import {
   type ReactNode,
   createContext,
+  use,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -139,7 +139,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
 };
 
 const useSettings = () => {
-  const ctx = useContext(Context);
+  const ctx = use(Context);
   if (!ctx)
     throw new Error("useSettings must be used within a SettingsProvider");
   return ctx;

@@ -59,7 +59,7 @@ type Ambassador = z.infer<typeof apiAmbassadorSchema>;
 
 // Use transform here so we parse each ambassador individually
 const apiSchema = z.object({
-  v4: z
+  v5: z
     .record(
       z.string(),
       // Use nullable here as the fallback for when we fail to parse an ambassador
@@ -98,7 +98,7 @@ const fetchAmbassadors = async (): Promise<Record<string, Ambassador>> => {
     );
 
   const data = await response.json();
-  return apiSchema.parse(data).v4;
+  return apiSchema.parse(data).v5;
 };
 
 const fallbackAmbassadors: Record<string, Ambassador> =
@@ -225,9 +225,6 @@ const winston = {
     "Winston was rescued by the Ontario Zoo in Canada after it was noticed that he was watching streams too often and not touching grass. Originally on loan to Alveus for two years, he is now a permanent resident of Texas.",
   mission:
     "He is an ambassador for stream-life balance and encouraging all chatters to step away from their devices more often.",
-  clips: [],
-  homepage: null,
-  plush: null,
   image: {
     src: winstonImage,
     alt: "Winston the polar bear",

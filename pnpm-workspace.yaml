@@ -9,3 +9,6 @@ overrides:
 allowBuilds:
   core-js-pure: true
   sharp: true
+
+minimumReleaseAgeExclude:
+  - "@alveusgg/data"

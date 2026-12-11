@@ -1,6 +1,4 @@
-import { useMemo } from "react";
-
-import useChannel from "../hooks/useChannel";
+import useTwitchAuth from "../hooks/useTwitchAuth";
 
 import IconFacebook from "./icons/IconFacebook";
 import IconGift from "./icons/IconGift";
@@ -16,6 +14,9 @@ import Card from "./Card";
 const socialClass =
   "transition-[color,transform,scale] hover:scale-125 focus:scale-125 hover:text-highlight focus:text-highlight";
 
+// Twitch user ID of the main Alveus channel
+const alveusChannelId = "636587384";
+
 interface WelcomeProps {
   className?: string;
 }
@@ -23,11 +24,8 @@ interface WelcomeProps {
 export default function Welcome(props: WelcomeProps) {
   const { className } = props;
 
-  const channel = useChannel();
-  const nonDefault = useMemo(
-    () => !channel || channel.toLowerCase() !== "alveussanctuary",
-    [channel],
-  );
+  const auth = useTwitchAuth();
+  const nonDefault = auth?.channelId !== alveusChannelId;
 
   return (
     <Card className={className} title="Welcome to Alveus">

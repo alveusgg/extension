@@ -2,6 +2,9 @@ strictPeerDependencies: true
 dedupePeers: true
 autoDedupe: true
 
+lockfile:
+  includeResolutionSettings: true
+
 overrides:
   "webpack-image-resize-loader>sharp": "^0.35.0"
   "@types/zip-webpack-plugin>@types/webpack": "^5.0.0"

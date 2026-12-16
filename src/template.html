@@ -4,16 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <!-- webpackIgnore: true -->
     <link rel="manifest" href="./manifest.json" />
     <title>Alveus Ambassadors</title>
     <link rel="preconnect" href="https://extension-files.twitch.tv" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="<%= process.env.REACT_APP_API_BASE_URL %>" />
+    <link rel="preconnect" href="%REACT_APP_API_BASE_URL%" />
   </head>
   <body>
+    <!-- webpackIgnore: true -->
     <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
+    <!-- webpackChunkName: "%REACT_APP_CHUNK_NAME%" -->
+    <script defer src="%REACT_APP_ENTRY_POINT%"></script>
   </body>
 </html>

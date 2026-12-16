@@ -4,7 +4,6 @@ import ReactRefreshWebpackPlugin from "@pmmmwh/react-refresh-webpack-plugin";
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import dotenv from "dotenv";
 import ForkTsCheckerWebpackPlugin from "fork-ts-checker-webpack-plugin";
-import HtmlWebpackPlugin from "html-webpack-plugin";
 import ReactRefreshTypeScript from "react-refresh-typescript";
 import webpack from "webpack";
 import ZipWebpackPlugin from "zip-webpack-plugin";
@@ -115,41 +114,11 @@ const config = (env: Env): webpack.Configuration => {
     },
     // We need three entry points, and three outputs w/ html
     entry: {
-      panel: "./src/pages/panel/index.tsx",
-      mobile: "./src/pages/panel/index.tsx",
-      overlay: "./src/pages/overlay/index.tsx",
+      panel: "./src/template.html?entry=./pages/panel/index.tsx",
+      mobile: "./src/template.html?entry=./pages/panel/index.tsx",
+      video_overlay: "./src/template.html?entry=./pages/overlay/index.tsx",
     },
     plugins: [
-      new HtmlWebpackPlugin({
-        template: "src/template.html",
-        filename: "panel.html",
-        chunks: ["panel"],
-        templateParameters: {
-          process: {
-            env: envVars,
-          },
-        },
-      }),
-      new HtmlWebpackPlugin({
-        template: "src/template.html",
-        filename: "mobile.html",
-        chunks: ["mobile"],
-        templateParameters: {
-          process: {
-            env: envVars,
-          },
-        },
-      }),
-      new HtmlWebpackPlugin({
-        template: "src/template.html",
-        filename: "video_overlay.html",
-        chunks: ["overlay"],
-        templateParameters: {
-          process: {
-            env: envVars,
-          },
-        },
-      }),
       // Include the public directory
       new CopyWebpackPlugin({
         patterns: [{ from: "public", to: "." }],
@@ -190,15 +159,43 @@ const config = (env: Env): webpack.Configuration => {
       assetModuleFilename: "static/media/[name].[hash][ext]",
       publicPath: isDev ? "auto" : "./",
       clean: !isDev,
+      // Name each HTML page after its entry, not the template file
+      htmlFilename: "[runtime].html",
     },
     // Ensure compatibility based on browserslist
     target: "browserslist",
-    // Enable Webpack's native CSS support
+    // Enable Webpack's native CSS + HTML support
     experiments: {
       css: true,
+      html: true,
     },
     // Setup loaders for all our file types
     module: {
+      parser: {
+        html: {
+          // Inject the entry's script (from `?entry=`) and env vars into the template
+          template: (source, { resource }) => {
+            const entry = new URLSearchParams(resource.split("?")[1]).get(
+              "entry",
+            );
+            if (!entry) {
+              throw new Error(`Missing ?entry= for HTML template: ${resource}`);
+            }
+
+            return source
+              .replace("%REACT_APP_ENTRY_POINT%", entry)
+              .replace(
+                "%REACT_APP_CHUNK_NAME%",
+                // Suffixed as chunk names can't reuse an entry name (e.g. `panel`)
+                `${basename(dirname(entry))}-app`,
+              )
+              .replace(
+                "%REACT_APP_API_BASE_URL%",
+                envVars.REACT_APP_API_BASE_URL ?? "",
+              );
+          },
+        },
+      },
       rules: [
         // Load typescript
         {
@@ -266,7 +263,7 @@ const config = (env: Env): webpack.Configuration => {
       extensions: [".tsx", ".ts", ".jsx", ".js"],
     },
     optimization: {
-      minimize: !isDev,
+      minimize: !isDev && { html: { collapseWhitespace: "smart" } },
     },
   };
 };

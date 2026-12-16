@@ -5,7 +5,6 @@ import CopyWebpackPlugin from "copy-webpack-plugin";
 import dotenv from "dotenv";
 import ForkTsCheckerWebpackPlugin from "fork-ts-checker-webpack-plugin";
 import HtmlWebpackPlugin from "html-webpack-plugin";
-import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import ReactRefreshTypeScript from "react-refresh-typescript";
 import webpack from "webpack";
 import ZipWebpackPlugin from "zip-webpack-plugin";
@@ -77,33 +76,6 @@ const getTypeScriptLoader = (isDev: boolean) => ({
     transpileOnly: true,
   },
 });
-
-const getStyleLoader = (isDev: boolean) => [
-  isDev
-    ? "style-loader"
-    : {
-        loader: MiniCssExtractPlugin.loader,
-        options: {
-          publicPath: "../../",
-        },
-      },
-  {
-    loader: "css-loader",
-    options: {
-      modules: false,
-      sourceMap: true,
-    },
-  },
-  {
-    loader: "postcss-loader",
-    options: {
-      postcssOptions: {
-        plugins: [["@tailwindcss/postcss", { optimize: true }]],
-      },
-      sourceMap: true,
-    },
-  },
-];
 
 type Env = {
   [key: string]: true | string | Env;
@@ -195,12 +167,6 @@ const config = (env: Env): webpack.Configuration => {
         new ReactRefreshWebpackPlugin({
           overlay: false,
         }),
-      // Dedicated CSS files in production
-      !isDev &&
-        new MiniCssExtractPlugin({
-          filename: "static/css/[name].[contenthash:8].css",
-          chunkFilename: "static/css/[name].[contenthash:8].chunk.css",
-        }),
       // Zip the build for easy distribution
       !isDev &&
         new ZipWebpackPlugin({
@@ -215,12 +181,22 @@ const config = (env: Env): webpack.Configuration => {
       chunkFilename: isDev
         ? "static/js/[name].chunk.js"
         : "static/js/[name].[contenthash:8].chunk.js",
+      cssFilename: isDev
+        ? "static/css/[name].css"
+        : "static/css/[name].[contenthash:8].css",
+      cssChunkFilename: isDev
+        ? "static/css/[name].chunk.css"
+        : "static/css/[name].[contenthash:8].chunk.css",
       assetModuleFilename: "static/media/[name].[hash][ext]",
       publicPath: isDev ? "auto" : "./",
       clean: !isDev,
     },
     // Ensure compatibility based on browserslist
     target: "browserslist",
+    // Enable Webpack's native CSS support
+    experiments: {
+      css: true,
+    },
     // Setup loaders for all our file types
     module: {
       rules: [
@@ -234,7 +210,16 @@ const config = (env: Env): webpack.Configuration => {
         {
           test: /\.css$/i,
           exclude: /node_modules/,
-          use: getStyleLoader(!!isDev),
+          use: {
+            loader: "postcss-loader",
+            options: {
+              postcssOptions: {
+                plugins: [["@tailwindcss/postcss", { optimize: true }]],
+              },
+              sourceMap: true,
+            },
+          },
+          type: "css",
         },
         // Load images
         {

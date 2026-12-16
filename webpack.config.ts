@@ -66,16 +66,6 @@ class UnusedAssetsPlugin {
   }
 }
 
-const getTypeScriptLoader = (isDev: boolean) => ({
-  loader: "ts-loader",
-  options: {
-    getCustomTransformers: () => ({
-      before: [isDev && ReactRefreshTypeScript()].filter(Boolean),
-    }),
-    transpileOnly: true,
-  },
-});
-
 type Env = {
   [key: string]: true | string | Env;
 };
@@ -201,7 +191,15 @@ const config = (env: Env): webpack.Configuration => {
         {
           test: /\.tsx?$/,
           exclude: /node_modules/,
-          use: getTypeScriptLoader(!!isDev),
+          use: {
+            loader: "ts-loader",
+            options: {
+              getCustomTransformers: () => ({
+                before: [isDev && ReactRefreshTypeScript()].filter(Boolean),
+              }),
+              transpileOnly: true,
+            },
+          },
         },
         // Load tailwind
         {

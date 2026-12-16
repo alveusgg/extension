@@ -219,10 +219,13 @@ const config = (env: Env): webpack.Configuration => {
         // Load images
         {
           test: /\.(png|jpe?g|gif|svg)$/i,
-          exclude: /node_modules/,
+          exclude: [
+            /node_modules/,
+            join(process.cwd(), "src", "assets", "winston.png"),
+          ],
           type: "asset",
         },
-        // Load ambassador images in @alveusgg packages
+        // Load ambassador images in @alveusgg packages (and Winston)
         {
           test: /\.(png|jpe?g)$/,
           include: [
@@ -236,16 +239,16 @@ const config = (env: Env): webpack.Configuration => {
                 "ambassadors",
               ).replace(/\\/g, "\\\\"),
             ),
-            new RegExp(join("src", "assets", "winston").replace(/\\/g, "\\\\")),
+            join(process.cwd(), "src", "assets", "winston.png"),
           ],
           type: "asset",
           generator: {
-            filename: (pathData) => {
+            filename: (pathData: webpack.PathData) => {
               if (!pathData.filename) return "";
               const dir = basename(dirname(pathData.filename));
               return `static/media/ambassadors/${dir}/[name].[contenthash][ext]`;
             },
-          } as webpack.WebpackOptionsNormalized["module"]["generator"]["asset"],
+          },
           use: [
             {
               loader: "webpack-image-resize-loader",

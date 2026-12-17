@@ -125,6 +125,8 @@ const config = (env: Env): webpack.Configuration => {
       isDev &&
         new ReactRefreshWebpackPlugin({
           overlay: false,
+          // HTML entries end in `?entry=*.tsx`, which would match the default include
+          exclude: [/node_modules/i, /\.html\?/i],
         }),
       // Zip the build for easy distribution
       !isDev &&

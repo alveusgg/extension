@@ -13,5 +13,8 @@ allowBuilds:
   core-js-pure: true
   sharp: true
 
+skills:
+  dirs: []
+
 minimumReleaseAgeExclude:
   - "@alveusgg/data"

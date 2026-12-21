@@ -142,6 +142,7 @@ export default function Overlay() {
 
   // open saved (or default) menu when mounted
   useEffect(() => {
+    // eslint-disable-next-line @eslint-react/set-state-in-effect -- Keeps the open menu in sync with the saved setting.
     setVisibleOption(settings.openedMenu.value);
   }, [settings.openedMenu.value]);
 
@@ -253,15 +254,13 @@ export default function Overlay() {
   );
 
   // Unselect ambassador if ambassador is no longer available after refresh
-  useEffect(() => {
-    if (
-      ambassadors &&
-      activeAmbassador.key &&
-      !ambassadors?.[activeAmbassador.key]
-    ) {
-      setActiveAmbassador({});
-    }
-  }, [ambassadors, activeAmbassador.key]);
+  if (
+    ambassadors &&
+    activeAmbassador.key &&
+    !ambassadors?.[activeAmbassador.key]
+  ) {
+    setActiveAmbassador({});
+  }
 
   return (
     <div

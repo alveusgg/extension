@@ -238,10 +238,9 @@ export const useAmbassadors = (): Record<string, Ambassador> | null => {
   const context = use(Context);
 
   // Setup a timer to store the current month and day
-  const [date, setDate] = useState<string>("");
+  const [date, setDate] = useState(() => getToday().toFormat("MM-dd"));
   useEffect(() => {
     const updateDate = () => setDate(getToday().toFormat("MM-dd"));
-    updateDate();
     const interval = setInterval(updateDate, 60 * 1000);
     return () => clearInterval(interval);
   }, []);

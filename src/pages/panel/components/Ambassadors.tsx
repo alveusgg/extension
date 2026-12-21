@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo, useState } from "react";
 
 import { sortPartialDates } from "../../../utils/dateManager";
 import { typeSafeObjectEntries } from "../../../utils/helpers";
@@ -61,11 +61,9 @@ export default function Ambassadors() {
   );
 
   // Unselect ambassador card if ambassador is no longer available after refresh
-  useEffect(() => {
-    if (ambassadorCard && rawAmbassadors && !rawAmbassadors?.[ambassadorCard]) {
-      setAmbassadorCard(undefined);
-    }
-  }, [ambassadorCard, rawAmbassadors]);
+  if (ambassadorCard && rawAmbassadors && !rawAmbassadors?.[ambassadorCard]) {
+    setAmbassadorCard(undefined);
+  }
 
   return (
     <main className="relative flex max-h-full scrollbar-thumb-alveus-green scrollbar-track-alveus-tan flex-wrap justify-center gap-4 overflow-x-hidden overflow-y-auto px-2 pt-16 pb-4 md:px-4">

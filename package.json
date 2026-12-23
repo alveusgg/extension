@@ -51,7 +51,7 @@
     "@eslint/js": "^10.0.1",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.3",
     "@tailwindcss/postcss": "^4.3.5",
-    "@trivago/prettier-plugin-sort-imports": "^6.1.0",
+    "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/eslint-config-prettier": "^10.1.8",
     "@types/luxon": "^3.7.6",

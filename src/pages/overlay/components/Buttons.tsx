@@ -45,24 +45,27 @@ export default function Buttons<T extends ButtonsOptions = ButtonsOptions>(
     <div className="z-10 mt-12 flex flex-col gap-4">
       {optionsWithOnClick.map((option, idx) => (
         <Tooltip key={option.key} text={option.title}>
-          <button
-            onClick={option.onClick}
-            className={classes(
-              "group/button relative flex cursor-pointer items-center justify-center rounded-lg bg-alveus-green p-2 shadow-sm transition-[filter] hover:brightness-125",
-              option.type === "primary" ? "h-16 w-16" : "h-12 w-12",
-              // If the previous type is not the same, add a margin
-              idx > 0 &&
-                optionsWithOnClick[idx - 1]!.type !== option.type &&
-                "mt-auto",
-            )}
-          >
-            <option.icon
-              size={option.type === "primary" ? 48 : 32}
-              className="h-full w-full"
-            />
+          {(trigger) => (
+            <button
+              {...trigger}
+              onClick={option.onClick}
+              className={classes(
+                "group/button relative flex cursor-pointer items-center justify-center rounded-lg bg-alveus-green p-2 shadow-sm transition-[filter] hover:brightness-125",
+                option.type === "primary" ? "h-16 w-16" : "h-12 w-12",
+                // If the previous type is not the same, add a margin
+                idx > 0 &&
+                  optionsWithOnClick[idx - 1]!.type !== option.type &&
+                  "mt-auto",
+              )}
+            >
+              <option.icon
+                size={option.type === "primary" ? 48 : 32}
+                className="h-full w-full"
+              />
 
-            <Ring active={option.active} />
-          </button>
+              <Ring active={option.active} />
+            </button>
+          )}
         </Tooltip>
       ))}
     </div>

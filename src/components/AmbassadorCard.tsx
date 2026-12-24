@@ -249,13 +249,15 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
               maxWidth="18rem"
               fontSize="0.9rem"
             >
-              <div className="inline-flex items-center gap-2">
-                <h3 className={headingClass}>Conservation Status</h3>
-                <IconInfo
-                  size={20}
-                  className="rounded-full text-alveus-green-400 outline-highlight transition-[outline] hover:outline-3"
-                />
-              </div>
+              {(trigger) => (
+                <div {...trigger} className="inline-flex items-center gap-2">
+                  <h3 className={headingClass}>Conservation Status</h3>
+                  <IconInfo
+                    size={20}
+                    className="rounded-full text-alveus-green-400 outline-highlight transition-[outline] hover:outline-3"
+                  />
+                </div>
+              )}
             </Tooltip>
             <p>
               IUCN:{" "}

@@ -31,9 +31,6 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "@eslint-react/dom-no-unsafe-target-blank": "error",
-      // TODO: Additional React migrations
-      "@eslint-react/no-children-map": "off",
-      "@eslint-react/no-clone-element": "off",
     },
   },
 );

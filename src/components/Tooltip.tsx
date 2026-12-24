@@ -1,10 +1,8 @@
 import {
-  Children,
   type FocusEvent,
   type HTMLAttributes,
   type MouseEvent,
-  cloneElement,
-  isValidElement,
+  type ReactNode,
   useCallback,
   useId,
   useMemo,
@@ -15,9 +13,15 @@ import {
 import { classes } from "../utils/classes";
 import { mutableDOMRect } from "../utils/dom";
 
+// Must be spread onto the element that triggers the tooltip
+type TooltipTriggerProps = Pick<
+  HTMLAttributes<HTMLElement>,
+  "onMouseEnter" | "onFocus" | "onMouseLeave" | "onBlur" | "aria-describedby"
+>;
+
 interface TooltipProps {
   text: string;
-  children: React.ReactNode;
+  children: (props: TooltipTriggerProps) => ReactNode;
   fontSize?: string;
   maxWidth?: string;
 }
@@ -86,29 +90,15 @@ const Tooltip = (props: TooltipProps) => {
     [show, position, maxWidth, fontSize],
   );
 
-  // Add event listeners + refs to the children to show/hide tooltip
-  const childrenWithProps = useMemo(
-    () =>
-      Children.map(children, (child) => {
-        if (!isValidElement(child)) return child;
-
-        return cloneElement(
-          child as React.ReactElement<HTMLAttributes<HTMLElement>>,
-          {
-            onMouseEnter: handleEnter,
-            onFocus: handleEnter,
-            onMouseLeave: () => setShow(false),
-            onBlur: () => setShow(false),
-            "aria-describedby": id,
-          },
-        );
-      }),
-    [children, handleEnter, id],
-  );
-
   return (
     <>
-      {childrenWithProps}
+      {children({
+        onMouseEnter: handleEnter,
+        onFocus: handleEnter,
+        onMouseLeave: () => setShow(false),
+        onBlur: () => setShow(false),
+        "aria-describedby": id,
+      })}
       <div
         className="pointer-events-none fixed z-10 w-max rounded-lg bg-black/50 p-2 shadow-lg backdrop-blur-sm transition-opacity"
         ref={tooltipRef}

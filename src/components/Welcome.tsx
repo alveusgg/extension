@@ -1,4 +1,4 @@
-import useTwitchAuth from "../hooks/useTwitchAuth";
+import useChannel from "../hooks/useChannel";
 
 import IconFacebook from "./icons/IconFacebook";
 import IconGift from "./icons/IconGift";
@@ -14,8 +14,10 @@ import Card from "./Card";
 const socialClass =
   "transition-[color,transform,scale] hover:scale-125 focus:scale-125 hover:text-highlight focus:text-highlight";
 
-// Twitch user ID of the main Alveus channel
-const alveusChannelId = "636587384";
+const defaultChannelNames =
+  process.env.REACT_APP_DEFAULT_CHANNEL_NAMES?.split(",").map((str) =>
+    str.toLowerCase(),
+  ) ?? [];
 
 interface WelcomeProps {
   className?: string;
@@ -24,8 +26,8 @@ interface WelcomeProps {
 export default function Welcome(props: WelcomeProps) {
   const { className } = props;
 
-  const auth = useTwitchAuth();
-  const nonDefault = auth?.channelId !== alveusChannelId;
+  const channel = useChannel();
+  const showLiveLink = !channel || !defaultChannelNames.includes(channel);
 
   return (
     <Card className={className} title="Welcome to Alveus">
@@ -97,7 +99,7 @@ export default function Welcome(props: WelcomeProps) {
             <IconFacebook size={32} />
           </a>
         </li>
-        {nonDefault && (
+        {showLiveLink && (
           <li className={socialClass}>
             <a
               href="https://www.alveussanctuary.org/live"

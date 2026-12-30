@@ -1,6 +1,6 @@
 import { DateTime, Info } from "luxon";
 
-const timezone = process.env.REACT_APP_TIMEZONE || "UTC";
+import { timezone } from "./env";
 
 export const getToday = () => DateTime.now().setZone(timezone).startOf("day");
 

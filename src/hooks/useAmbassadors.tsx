@@ -25,6 +25,7 @@ import enclosures from "@alveusgg/data/build/enclosures";
 import { getIUCNStatus } from "@alveusgg/data/build/iucn";
 
 import { getToday } from "../utils/dateManager";
+import { getApiBaseUrl } from "../utils/env";
 import {
   typeSafeObjectEntries,
   typeSafeObjectFromEntries,
@@ -86,9 +87,7 @@ const apiSchema = z.object({
     }),
 });
 
-const apiBaseUrl = process.env.REACT_APP_API_BASE_URL?.replace(/\/+$/, "");
-if (!apiBaseUrl)
-  throw new Error("REACT_APP_API_BASE_URL environment variable is not set");
+const apiBaseUrl = getApiBaseUrl();
 
 const fetchAmbassadors = async (): Promise<Record<string, Ambassador>> => {
   const response = await fetch(`${apiBaseUrl}/api/stream/ambassadors`);

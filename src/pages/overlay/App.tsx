@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 
 import { classes } from "../../utils/classes";
+import { isDevelopment } from "../../utils/env";
 
 import { AmbassadorsProvider } from "../../hooks/useAmbassadors";
 
@@ -41,11 +42,7 @@ export default function App() {
       <div
         className={classes(
           "relative mx-4 h-full w-full transition-opacity",
-          sleeping &&
-            !(
-              process.env.NODE_ENV === "development" &&
-              settings.disableOverlayHiding.value
-            )
+          sleeping && !(isDevelopment && settings.disableOverlayHiding.value)
             ? "opacity-0 [&_*]:pointer-events-none"
             : "opacity-100",
         )}

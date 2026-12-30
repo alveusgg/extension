@@ -11,6 +11,7 @@ import {
 
 import { classes } from "../../../../utils/classes";
 import { visibleUnderCursor } from "../../../../utils/dom";
+import { isDevelopment } from "../../../../utils/env";
 
 import {
   useAmbassadors,
@@ -267,10 +268,7 @@ export default function Overlay() {
       className={classes(
         "flex h-full w-full transition-[opacity,visibility,transform,translate] will-change-[opacity,transform,translate]",
         sleeping &&
-          !(
-            process.env.NODE_ENV === "development" &&
-            settings.disableOverlayHiding.value
-          ) &&
+          !(isDevelopment && settings.disableOverlayHiding.value) &&
           hiddenClass,
       )}
     >

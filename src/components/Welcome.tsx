@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { defaultChannelNames } from "../utils/env";
 
 import useChannel from "../hooks/useChannel";
 
@@ -24,10 +24,7 @@ export default function Welcome(props: WelcomeProps) {
   const { className } = props;
 
   const channel = useChannel();
-  const nonDefault = useMemo(
-    () => !channel || channel.toLowerCase() !== "alveussanctuary",
-    [channel],
-  );
+  const showLiveLink = !channel || !defaultChannelNames.includes(channel);
 
   return (
     <Card className={className} title="Welcome to Alveus">
@@ -99,7 +96,7 @@ export default function Welcome(props: WelcomeProps) {
             <IconFacebook size={32} />
           </a>
         </li>
-        {nonDefault && (
+        {showLiveLink && (
           <li className={socialClass}>
             <a
               href="https://www.alveussanctuary.org/live"

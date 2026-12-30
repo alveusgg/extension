@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { isDevelopment } from "../../../utils/env";
 import {
   typeSafeObjectEntries,
   typeSafeObjectFromEntries,
@@ -61,14 +62,14 @@ const settings = {
   disableOverlayHiding: {
     title: "(DEV) Prevent app hiding automatically",
     type: "boolean",
-    process: (value: any) => process.env.NODE_ENV === "development" && !!value,
-    configurable: process.env.NODE_ENV === "development",
+    process: (value: any) => isDevelopment && !!value,
+    configurable: isDevelopment,
   },
   forceBirthdayEffects: {
     title: "(DEV) Force birthday effects",
     type: "boolean",
-    process: (value: any) => process.env.NODE_ENV === "development" && !!value,
-    configurable: process.env.NODE_ENV === "development",
+    process: (value: any) => isDevelopment && !!value,
+    configurable: isDevelopment,
   },
   openedMenu: {
     title: "Menu that was last opened",

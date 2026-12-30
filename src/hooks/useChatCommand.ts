@@ -1,24 +1,16 @@
 import { useCallback, useEffect, useMemo } from "react";
 import tmi, { type ChatUserstate } from "tmi.js";
 
+import {
+  defaultChannelNames,
+  extraChannelNames,
+  privilegedUsers,
+  testChannelNames,
+} from "../utils/env";
 import { typeSafeObjectEntries } from "../utils/helpers";
 
 import { useAmbassadors } from "./useAmbassadors";
 import useChannel from "./useChannel";
-
-const parseCsvEnv = (env: string | undefined): string[] =>
-  env?.split(",").map((str) => str.toLowerCase()) ?? [];
-
-const testChannelNames = parseCsvEnv(process.env.REACT_APP_TEST_CHANNEL_NAMES);
-const defaultChannelNames = parseCsvEnv(
-  process.env.REACT_APP_DEFAULT_CHANNEL_NAMES,
-);
-const extraChannelNames = parseCsvEnv(
-  process.env.REACT_APP_EXTRA_CHANNEL_NAMES,
-);
-const privilegedUsers = parseCsvEnv(
-  process.env.REACT_APP_CHAT_COMMANDS_PRIVILEGED_USERS,
-);
 
 export default function useChatCommand(
   callback: (command: string, args: string[]) => void,

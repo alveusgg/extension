@@ -1,3 +1,5 @@
+import { defaultChannelNames } from "../utils/env";
+
 import useChannel from "../hooks/useChannel";
 
 import IconFacebook from "./icons/IconFacebook";
@@ -13,11 +15,6 @@ import Card from "./Card";
 
 const socialClass =
   "transition-[color,transform,scale] hover:scale-125 focus:scale-125 hover:text-highlight focus:text-highlight";
-
-const defaultChannelNames =
-  process.env.REACT_APP_DEFAULT_CHANNEL_NAMES?.split(",").map((str) =>
-    str.toLowerCase(),
-  ) ?? [];
 
 interface WelcomeProps {
   className?: string;

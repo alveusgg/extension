@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { ChannelProvider } from "../../hooks/useChannel";
 import { bindTwitchAuth } from "../../hooks/useTwitchAuth";
 
 import { SettingsProvider } from "./hooks/useSettings";
@@ -16,10 +17,12 @@ const root = createRoot(document.getElementById("root") as HTMLElement);
 
 root.render(
   <StrictMode>
-    <SettingsProvider>
-      <SleepingProvider>
-        <App />
-      </SleepingProvider>
-    </SettingsProvider>
+    <ChannelProvider>
+      <SettingsProvider>
+        <SleepingProvider>
+          <App />
+        </SleepingProvider>
+      </SettingsProvider>
+    </ChannelProvider>
   </StrictMode>,
 );

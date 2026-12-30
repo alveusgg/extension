@@ -1,10 +1,16 @@
-import { useEffect, useState } from "react";
+import { createContext, use, useEffect, useState } from "react";
 
 import { fetchCurrentChannelInfo } from "../utils/twitchApi";
 
 import useTwitchAuth from "./useTwitchAuth";
 
-export default () => {
+const Context = createContext<string | undefined>(undefined);
+
+export const ChannelProvider = ({
+  children,
+}: {
+  children: React.ReactNode;
+}) => {
   const auth = useTwitchAuth();
   const [channelName, setChannelName] = useState<string>();
 
@@ -23,5 +29,7 @@ export default () => {
       });
   }, [auth]);
 
-  return channelName;
+  return <Context value={channelName}>{children}</Context>;
 };
+
+export default () => use(Context);

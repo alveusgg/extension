@@ -1,24 +1,34 @@
 import Tooltip from "./Tooltip";
 
-export default function Dogear(props: { onClick?: () => void }) {
+export default function Dogear({
+  flipped,
+  onClick,
+}: {
+  flipped: boolean;
+  onClick: () => void;
+}) {
+  const label = flipped
+    ? "Flip back to ambassador details"
+    : "Flip to see fact";
+
   return (
-    <Tooltip text="Click me to flip the card!">
+    <Tooltip text={label}>
       {(trigger) => (
         <button
           {...trigger}
-          className="absolute top-0 right-0 z-20 m-0 h-5 w-5 bg-transparent p-0"
-          style={{ outline: "none" }}
-          onClick={props.onClick}
-          aria-label="Dogear"
+          data-dogear
+          data-transparent-clicks="true"
+          className="relative z-20 size-11 shrink-0 self-end rounded-br-lg outline-offset-[-2px] outline-highlight focus-visible:outline-2"
+          onClick={onClick}
+          aria-label={label}
           type="button"
         >
-          {/* Credits to https://codepen.io/rachelslurs/pen/xxoPKLg */}
-          <div
-            className="absolute top-0 right-0 w-0 border-13 border-solid border-t-transparent border-r-transparent border-b-alveus-green border-l-alveus-green transition-all duration-300 ease-in-out hover:scale-[1.6] sm:border-15 md:border-18 lg:border-20"
-            style={{
-              boxShadow: "-4px 4px 2px rgba(0,0,0,0.3)",
-            }}
-          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 drop-shadow-[-2px_-2px_2px_rgba(0,0,0,0.3)]"
+          >
+            <span className="ambassador-card-fold absolute rounded-tl-lg" />
+          </span>
         </button>
       )}
     </Tooltip>

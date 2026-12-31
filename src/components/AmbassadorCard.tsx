@@ -18,7 +18,7 @@ import IconInfo from "./icons/IconInfo";
 
 import Dogear from "./Dogear";
 import Ring from "./Ring";
-import TiltCard from "./TiltCard";
+import TiltCard, { TiltCardGlare } from "./TiltCard";
 import Tooltip from "./Tooltip";
 
 const headingClass = "text-base text-alveus-green-400";
@@ -126,21 +126,44 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
 
   if (!ambassador) return null;
 
+  const cornerClass = ambassador.fact ? "ambassador-card-corner" : undefined;
+  const learnMore = (
+    <p className="italic">
+      Learn more about {ambassador.name} on the{" "}
+      <a
+        href={`https://www.alveussanctuary.org/ambassadors/${camelToKebab(ambassadorKey)}`}
+        rel="noreferrer"
+        target="_blank"
+        className="text-nowrap text-alveus-green-200 transition-colors hover:text-highlight focus:text-highlight"
+      >
+        <span className="underline">Alveus Sanctuary website</span>{" "}
+        <IconExternal className="mb-0.5 inline-block" size={12} />
+      </a>
+    </p>
+  );
+
   return (
     <TiltCard
       disabled={disableCardEffects}
       className={classes(
-        "relative flex max-h-full min-h-[min(28rem,100%)] w-80 max-w-full flex-col rounded-lg bg-alveus-green-900 text-xs shadow-xl",
+        "relative isolate flex max-h-full min-h-[min(28rem,100%)] w-80 max-w-full flex-col rounded-lg text-xs",
         !disableCardEffects && "mb-4",
-        ambassador.fact &&
-          "[clip-path:polygon(0_0,calc(100%_-_2.5rem)_0,100%_2.5rem,100%_100%,0_100%)]",
+        ambassador.fact && "ambassador-card-with-dogear",
         className,
       )}
       ref={callbackRef}
       {...extras}
     >
-      {ambassador.fact && <Dogear onClick={flipCard} />}
-
+      <div className="pointer-events-none absolute inset-0 -z-10 drop-shadow-xl">
+        <div
+          className={classes(
+            "pointer-events-auto absolute inset-0 rounded-lg bg-alveus-green-900",
+            cornerClass,
+          )}
+        >
+          <Ring />
+        </div>
+      </div>
       {birthday && (
         <>
           <img
@@ -159,7 +182,7 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
         </>
       )}
 
-      {!flipped && (
+      {!(ambassador.fact && flipped) && (
         <div className="flex min-h-0 flex-auto flex-col justify-start overflow-y-clip rounded-lg align-top">
           <img
             className="max-h-32 w-full rounded-t-lg object-cover transition-[max-height] duration-700 ease-in-out hover:max-h-96 active:max-h-96"
@@ -351,30 +374,13 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
                 </p>
               </div>
             </div>
-
-            <div className="mt-3 italic">
-              <p>
-                Learn more about {ambassador.name} on the{" "}
-                <a
-                  href={`https://www.alveussanctuary.org/ambassadors/${camelToKebab(
-                    ambassadorKey,
-                  )}`}
-                  rel="noreferrer"
-                  target="_blank"
-                  className="text-nowrap text-alveus-green-200 transition-colors hover:text-highlight focus:text-highlight"
-                >
-                  <span className="underline">Alveus Sanctuary website</span>{" "}
-                  <IconExternal className="mb-0.5 inline-block" size={12} />
-                </a>
-              </p>
-            </div>
           </div>
         </div>
       )}
 
-      {flipped && (
+      {ambassador.fact && flipped && (
         <div className="flex min-h-0 flex-auto flex-col rounded-lg align-top">
-          <div className="relative flex w-full items-center justify-center rounded-t-lg bg-alveus-green px-8 py-1">
+          <div className="relative flex w-full shrink-0 items-center justify-center rounded-t-lg bg-alveus-green px-8 py-1">
             <button
               className="absolute left-0 p-1 transition-colors hover:text-highlight active:text-highlight"
               onClick={flipCard}
@@ -391,27 +397,15 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
             <h3 className={headingClass}>Did you know?</h3>
             <p className="text-sm text-alveus-green-200">{ambassador.fact}</p>
           </div>
-          <div className="mt-3 flex items-center justify-center">
-            <button
-              className="mb-3 rounded bg-alveus-green-400 px-2 py-2 text-white transition-colors hover:bg-highlight active:bg-highlight"
-              onClick={() => {
-                window.open(
-                  `https://www.alveussanctuary.org/ambassadors/${camelToKebab(ambassadorKey)}`,
-                  "_blank",
-                );
-              }}
-              type="button"
-            >
-              <p className="text-alveus-green-900">
-                Learn more on the Alveus Sanctuary website{" "}
-                <IconExternal className="mb-0.5 inline-block" size={12} />
-              </p>
-            </button>
-          </div>
         </div>
       )}
 
-      <Ring />
+      <div className="flex shrink-0 items-center">
+        <div className="min-w-0 flex-1 p-2">{learnMore}</div>
+        {ambassador.fact && <Dogear flipped={flipped} onClick={flipCard} />}
+      </div>
+
+      {!disableCardEffects && <TiltCardGlare className={cornerClass} />}
     </TiltCard>
   );
 }

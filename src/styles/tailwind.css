@@ -15,3 +15,50 @@
 @theme {
   --default-transition-duration: 300ms;
 }
+
+@layer components {
+  .ambassador-card-with-dogear {
+    --dogear-depth: 1.75rem;
+    --dogear-edge: calc(100% - var(--dogear-depth));
+    --dogear-color: var(--color-alveus-green);
+
+    &:has([data-dogear]:focus-visible) {
+      --dogear-depth: 2.5rem;
+      --dogear-color: var(--color-alveus-green-400);
+    }
+
+    @media (hover: hover) {
+      &:has([data-dogear]:hover) {
+        --dogear-depth: 2.5rem;
+        --dogear-color: var(--color-alveus-green-400);
+      }
+    }
+  }
+
+  .ambassador-card-corner {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% var(--dogear-edge),
+      var(--dogear-edge) 100%,
+      0 100%
+    );
+  }
+
+  .ambassador-card-fold {
+    inset: var(--dogear-edge) 0 0 var(--dogear-edge);
+    background-color: var(--dogear-color);
+    clip-path: polygon(100% 0, 0 100%, 0 0);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ambassador-card-corner {
+      transition: clip-path var(--default-transition-duration) ease-out;
+    }
+
+    .ambassador-card-fold {
+      transition: var(--default-transition-duration) ease-out;
+      transition-property: top, left, background-color;
+    }
+  }
+}

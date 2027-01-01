@@ -3,6 +3,7 @@ import {
   type HTMLAttributes,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useId,
   useMemo,
@@ -24,10 +25,11 @@ interface TooltipProps {
   children: (props: TooltipTriggerProps) => ReactNode;
   fontSize?: string;
   maxWidth?: string;
+  anchorBounds?: RefObject<HTMLElement | null>;
 }
 
 const Tooltip = (props: TooltipProps) => {
-  const { text, children, fontSize, maxWidth } = props;
+  const { text, children, fontSize, maxWidth, anchorBounds } = props;
 
   const id = useId();
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -40,6 +42,18 @@ const Tooltip = (props: TooltipProps) => {
   const handleEnter = useCallback(
     (e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
       if (!tooltipRef.current) return;
+      setShow(true);
+
+      if (anchorBounds) {
+        const bounds =
+          anchorBounds.current?.getBoundingClientRect() ??
+          e.currentTarget.getBoundingClientRect();
+        setAbove(
+          bounds.right + 10 + tooltipRef.current.offsetWidth >
+            window.innerWidth,
+        );
+        return;
+      }
 
       const target = e.currentTarget as HTMLElement;
       const rect = mutableDOMRect(target.getBoundingClientRect());
@@ -73,21 +87,20 @@ const Tooltip = (props: TooltipProps) => {
         // Have the triangle be in the center of the tooltip
         setTriangleMargin("-5px 0 0");
       }
-      setShow(true);
     },
-    [],
+    [anchorBounds],
   );
 
   // Compute the style of the tooltip
   const style = useMemo(
     () => ({
       opacity: show ? 1 : 0,
-      top: position.top,
-      left: position.left,
+      top: anchorBounds ? undefined : position.top,
+      left: anchorBounds ? undefined : position.left,
       maxWidth,
       fontSize,
     }),
-    [show, position, maxWidth, fontSize],
+    [show, anchorBounds, position, maxWidth, fontSize],
   );
 
   return (
@@ -100,7 +113,14 @@ const Tooltip = (props: TooltipProps) => {
         "aria-describedby": id,
       })}
       <div
-        className="pointer-events-none fixed z-10 w-max rounded-lg bg-black/50 p-2 shadow-lg backdrop-blur-sm transition-opacity"
+        className={classes(
+          "pointer-events-none z-10 w-max rounded-lg bg-black/50 p-2 shadow-lg backdrop-blur-sm transition-opacity",
+          anchorBounds
+            ? above
+              ? "absolute right-0 bottom-full mb-1"
+              : "absolute top-1/2 left-full ml-2.5 -translate-y-1/2"
+            : "fixed",
+        )}
         ref={tooltipRef}
         style={style}
         id={id}
@@ -110,8 +130,14 @@ const Tooltip = (props: TooltipProps) => {
           className={classes(
             "absolute border-[5px] border-solid border-transparent",
             above
-              ? "top-full right-1/2 border-t-black/50"
-              : "top-1/2 right-full border-r-black/50",
+              ? classes(
+                  "top-full border-t-black/50",
+                  anchorBounds ? "right-4" : "right-1/2",
+                )
+              : classes(
+                  "top-1/2 right-full border-r-black/50",
+                  anchorBounds && "-translate-y-1/2",
+                ),
           )}
           style={{ margin: triangleMargin }}
         />

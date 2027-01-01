@@ -1,5 +1,12 @@
 import type { CreateTypes } from "canvas-confetti";
-import { type Ref, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Confetti from "react-canvas-confetti";
 import { createPortal } from "react-dom";
 
@@ -34,6 +41,7 @@ export interface AmbassadorCardProps {
   className?: string;
   ref?: Ref<HTMLDivElement>;
   disableCardEffects?: boolean;
+  disableTilt?: boolean;
   forceBirthdayEffects?: boolean;
 }
 
@@ -44,13 +52,26 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
     className,
     ref,
     disableCardEffects,
+    disableTilt,
     forceBirthdayEffects,
     ...extras
   } = props;
   const ambassador = useAmbassador(ambassadorKey);
 
   const [flipped, setFlipped] = useState(false);
-  const flipCard = useCallback(() => setFlipped((prev) => !prev), []);
+  const showingFact = !!ambassador?.fact && flipped;
+  const dogearRef = useRef<HTMLButtonElement>(null);
+  const focusOnFlipRef = useRef(false);
+  const flipCard = useCallback(() => {
+    focusOnFlipRef.current = true;
+    setFlipped((prev) => !prev);
+  }, []);
+  useLayoutEffect(() => {
+    if (focusOnFlipRef.current) {
+      focusOnFlipRef.current = false;
+      dogearRef.current?.focus({ preventScroll: true });
+    }
+  }, [showingFact]);
 
   const mod =
     window?.Twitch?.ext?.viewer?.role === "broadcaster" ||
@@ -126,7 +147,33 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
 
   if (!ambassador) return null;
 
+  const tiltDisabled = disableCardEffects || disableTilt;
   const cornerClass = ambassador.fact ? "ambassador-card-corner" : undefined;
+  const glare = !tiltDisabled && <TiltCardGlare className={cornerClass} />;
+  const flipFaceClass = classes(
+    "backface-hidden",
+    !disableCardEffects &&
+      "motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-in-out",
+  );
+  const cardBackdrop = (
+    <div className="pointer-events-none absolute inset-0 -z-10 drop-shadow-xl">
+      <div
+        className={classes(
+          "pointer-events-auto absolute inset-0 rounded-lg bg-alveus-green-900",
+          cornerClass,
+        )}
+      >
+        <Ring />
+      </div>
+    </div>
+  );
+  const birthdayHat = birthday && (
+    <img
+      src={partyHat}
+      alt=""
+      className="absolute top-0 left-1/2 z-10 h-auto w-16 -translate-x-1/2 -translate-y-[85%]"
+    />
+  );
   const learnMore = (
     <p className="italic">
       Learn more about {ambassador.name} on the{" "}
@@ -141,49 +188,54 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
       </a>
     </p>
   );
+  const footer = (back: boolean) => (
+    <div className="flex shrink-0 items-center">
+      <div className="min-w-0 flex-1 p-2">{learnMore}</div>
+      {ambassador.fact && (
+        <Dogear
+          cardRef={internalRef}
+          ref={showingFact === back ? dogearRef : undefined}
+          flipped={back}
+          onClick={flipCard}
+        />
+      )}
+    </div>
+  );
 
   return (
     <TiltCard
-      disabled={disableCardEffects}
+      disabled={tiltDisabled}
       className={classes(
         "relative isolate flex max-h-full min-h-[min(28rem,100%)] w-80 max-w-full flex-col rounded-lg text-xs",
-        !disableCardEffects && "mb-4",
-        ambassador.fact && "ambassador-card-with-dogear",
+        !tiltDisabled && "mb-4",
+        ambassador.fact && "ambassador-card-with-dogear perspective-[900px]",
         className,
       )}
+      data-transparent-clicks="true"
       ref={callbackRef}
       {...extras}
     >
-      <div className="pointer-events-none absolute inset-0 -z-10 drop-shadow-xl">
-        <div
-          className={classes(
-            "pointer-events-auto absolute inset-0 rounded-lg bg-alveus-green-900",
-            cornerClass,
-          )}
-        >
-          <Ring />
-        </div>
-      </div>
-      {birthday && (
-        <>
-          <img
-            src={partyHat}
-            alt=""
-            className="absolute top-0 left-1/2 z-10 h-auto w-16 -translate-x-1/2 -translate-y-[85%]"
-          />
-          {createPortal(
-            <Confetti
-              onInit={confettiInit}
-              globalOptions={{ disableForReducedMotion: true }}
-              className="absolute inset-0 -z-10 h-full w-full"
-            />,
-            document.body,
-          )}
-        </>
-      )}
+      {birthday &&
+        createPortal(
+          <Confetti
+            onInit={confettiInit}
+            globalOptions={{ disableForReducedMotion: true }}
+            className="absolute inset-0 -z-10 h-full w-full"
+          />,
+          document.body,
+        )}
 
-      {!(ambassador.fact && flipped) && (
-        <div className="flex min-h-0 flex-auto flex-col justify-start overflow-y-clip rounded-lg align-top">
+      <div
+        inert={showingFact}
+        className={classes(
+          "relative isolate flex min-h-0 flex-auto flex-col rounded-lg",
+          ambassador.fact &&
+            classes(flipFaceClass, showingFact ? "rotate-y-180" : "rotate-y-0"),
+        )}
+      >
+        {cardBackdrop}
+        {birthdayHat}
+        <div className="flex min-h-0 flex-auto flex-col overflow-y-clip rounded-lg">
           <img
             className="max-h-32 w-full rounded-t-lg object-cover transition-[max-height] duration-700 ease-in-out hover:max-h-96 active:max-h-96"
             src={ambassador.image.src}
@@ -376,10 +428,21 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
             </div>
           </div>
         </div>
-      )}
+        {footer(false)}
+        {glare}
+      </div>
 
-      {ambassador.fact && flipped && (
-        <div className="flex min-h-0 flex-auto flex-col rounded-lg align-top">
+      {ambassador.fact && (
+        <div
+          inert={!showingFact}
+          className={classes(
+            "absolute inset-0 isolate flex min-h-0 flex-col rounded-lg",
+            flipFaceClass,
+            showingFact ? "rotate-y-0" : "-rotate-y-180",
+          )}
+        >
+          {cardBackdrop}
+          {birthdayHat}
           <div className="relative flex w-full shrink-0 items-center justify-center rounded-t-lg bg-alveus-green px-8 py-1">
             <button
               className="absolute left-0 p-1 transition-colors hover:text-highlight active:text-highlight"
@@ -397,15 +460,10 @@ export default function AmbassadorCard(props: AmbassadorCardProps) {
             <h3 className={headingClass}>Did you know?</h3>
             <p className="text-sm text-alveus-green-200">{ambassador.fact}</p>
           </div>
+          {footer(true)}
+          {glare}
         </div>
       )}
-
-      <div className="flex shrink-0 items-center">
-        <div className="min-w-0 flex-1 p-2">{learnMore}</div>
-        {ambassador.fact && <Dogear flipped={flipped} onClick={flipCard} />}
-      </div>
-
-      {!disableCardEffects && <TiltCardGlare className={cornerClass} />}
     </TiltCard>
   );
 }

@@ -78,7 +78,7 @@ export default function Ambassadors() {
             <AmbassadorCard
               ambassador={key}
               onClose={() => setAmbassadorCard(undefined)}
-              disableCardEffects
+              disableTilt
             />
           </Overlay>
 

@@ -52,6 +52,17 @@ interface TiltCardProps {
   ref: Ref<HTMLDivElement>;
 }
 
+export function TiltCardGlare({ className }: { className?: string }) {
+  return (
+    <div
+      className={classes(
+        "pointer-events-none absolute inset-0 overflow-hidden opacity-(--tilt-glare-opacity) [background:var(--tilt-glare-background,none)]",
+        className,
+      )}
+    />
+  );
+}
+
 // Light reflection angle based on tilt
 // Simulate light source coming from top-left (more natural)
 const lightSource = { x: -0.3, y: -0.5 };
@@ -78,7 +89,10 @@ function TiltCard({
   );
 
   const [tiltStyle, setTiltStyle] = useState<CSSProperties>({});
-  const [glareStyle, setGlareStyle] = useState<CSSProperties>({});
+  const [glareStyle, setGlareStyle] = useState({
+    background: "none",
+    opacity: 0,
+  });
   const [isHovered, setIsHovered] = useState(false);
   const [tiltTransition, setTiltTransition] = useState("");
   const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -194,6 +208,15 @@ function TiltCard({
     });
   }, [setTiltTransitionWithTimeout]);
 
+  const style: CSSProperties & {
+    "--tilt-glare-background": string;
+    "--tilt-glare-opacity": number;
+  } = {
+    ...tiltStyle,
+    "--tilt-glare-background": glareStyle.background,
+    "--tilt-glare-opacity": glareStyle.opacity,
+  };
+
   return (
     <div
       ref={callbackRef}
@@ -202,18 +225,13 @@ function TiltCard({
         tiltTransition,
         className,
       )}
-      style={tiltStyle}
+      style={style}
       onMouseEnter={handleMouseEnter}
       onMouseMove={isHovered ? handleMouseMove : undefined}
       onMouseLeave={handleMouseLeave}
       {...extras}
     >
       {children}
-
-      <div
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        style={glareStyle}
-      />
     </div>
   );
 }
